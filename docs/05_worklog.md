@@ -6,3 +6,4 @@
 - 2026-11-26 15:09: built scraper, normalizer, matcher, SOP function, SQLite review queue, apply step with stale check and read-back, Flask review app. 23 tests pass.
 - 2026-11-26 15:09: first live pipeline run: 31 proposals (4 create, 2 CHOW, 4 re-parent, 7 duplicate, 9 rename, 2 address, 3 off-website), 12 locations need no change. Second run added 0. Nothing written to the CRM yet.
 - 2026-11-26 15:09: started an independent review of the proposal list by a second AI agent that only gets the task text and raw data.
+- 2026-11-26 15:12: independent review finished. It confirmed 30 of 31 proposals and found one miss: Bellhaven of Sandusky was flagged "not on website, owner unknown", but "Millstone Care of Sandusky" has the same address. Added the sold-away rule (chow_link) and 2 tests. 25 tests pass. Third pipeline run: 1 new proposal, the old Sandusky proposal became obsolete automatically. Still nothing written to the CRM.

@@ -59,8 +59,12 @@ Format: decision, options considered, why this one, what we would do with more t
 - **Options:** set Inactive; remove the parent; flag for review.
 - **Chosen:** status `Needs Review` plus a note. The parent is not touched.
 - **Why:** the website tells us Bellhaven no longer lists the facility. It does not tell us who owns it now,
-  or whether it closed. Removing the parent would be a guess. One of the three has revenue and open AR,
-  so billing needs it stable anyway.
+  or whether it closed. Removing the parent would be a guess.
+- **Exception found in review:** if another owner already has an account at the same address, we do know
+  the new owner. Then the SOP decides: with revenue and open AR the old account only gets
+  `chow_current_account` pointing to the existing new-owner account (Sandusky and Millstone). Without a billing
+  lock the old copy is marked as a duplicate of it. The first version of the matcher missed this. An independent
+  AI reviewer that only saw the task text and the raw data caught it before anything was written.
 
 ## 8. Cosmetic renames are proposed, but marked
 

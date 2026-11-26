@@ -67,7 +67,7 @@ After a rejection the finding does come back, but its key is already marked reje
 | `ownership/crm.py` | CRM API client. |
 | `run_pipeline.py` | The daily job. |
 | `app.py`, `templates/` | Review app. |
-| `tests/` | 23 tests: one per edge case, the SOP, writes, re-runs, real snapshot. |
+| `tests/` | 25 tests: one per edge case, the SOP, writes, re-runs, real snapshot. |
 | `data/raw/` | Raw website pages and the CRM snapshot taken before any write. |
 | `data/change_log.csv` | Every field written to the CRM: old value, new value, source, reason, confidence. |
 
@@ -77,6 +77,7 @@ After a rejection the finding does come back, but its key is already marked reje
 - The SOP is one small function with its own tests. A CHOW touches the old account in one field only. [Details](docs/03_edge_cases.md)
 - Accounts for the same building under a previous owner are treated as duplicates of the Bellhaven account.
 - Accounts under Bellhaven that left the website are set to `Needs Review` with a note. We do not guess the new owner.
+  If another owner already has an account at that address, the SOP is applied instead.
 - Every write is checked three times: stale check before, existing-account check before a create, read-back after.
 
 ## Documents

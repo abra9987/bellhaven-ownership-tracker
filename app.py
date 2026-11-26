@@ -14,10 +14,11 @@ from ownership import apply, store
 from ownership.crm import CRM
 
 app = Flask(__name__)
-ACTION_ORDER = ["chow", "reparent", "create", "mark_duplicate", "rename", "fix_address",
+ACTION_ORDER = ["chow", "chow_link", "reparent", "create", "mark_duplicate", "rename", "fix_address",
                 "fix_care_type", "reactivate", "fix_phone", "off_website"]
 ACTION_LABELS = {
     "chow": "Change of ownership (billing SOP: new account + link)",
+    "chow_link": "Sold away from Bellhaven (billing SOP: link to the new owner account)",
     "reparent": "Move to the Bellhaven parent",
     "create": "Location has no CRM account",
     "mark_duplicate": "Duplicate accounts",

@@ -264,13 +264,40 @@ def build_proposals(locations: list[dict], accounts: list[dict], contacts: list[
 
     # --- accounts under Bellhaven that the website no longer lists ---
     for a in candidates:
-        if a["parent_id"] == bellhaven_id and a["account_id"] not in matched_ids \
-                and a["status"] != config.OFF_WEBSITE_STATUS:
-            billing = " It has revenue and open AR, so the parent is not touched." if sop.has_billing_lock(a) else ""
+        if a["parent_id"] != bellhaven_id or a["account_id"] in matched_ids:
+            continue
+        # Is there an account for the same building under another owner? Then the facility was sold.
+        new_owner = next((o for o in candidates if o is not a and o["parent_id"] not in ("", bellhaven_id)
+                          and norm_street(o["billing_street"]) == norm_street(a["billing_street"])
+                          and o["billing_zip"] == a["billing_zip"]), None)
+        if new_owner:
+            evidence = {"crm": account_summary(a), "survivor": account_summary(new_owner), "site": None}
+            sold = (f"Not on the Bellhaven website, and account {new_owner['account_id']} ({new_owner['name']}) "
+                    f"under '{new_owner['parent_name']}' has the same address. The facility was sold. ")
+            if sop.has_billing_lock(a):
+                proposals.append(proposal(
+                    "chow_link", f"Sold to another owner: {a['name']}",
+                    sold + f"This account has revenue (${a['lifetime_revenue']:,}) AND open AR "
+                    f"(${a['outstanding_ar']:,}), so the SOP says: leave it as it is. The new owner's account "
+                    f"already exists, so we only set chow_current_account to it. Nothing is created.",
+                    0.85, evidence, account=a,
+                    old_values={"chow_current_account": a["chow_current_account"]},
+                    new_values={"chow_current_account": new_owner["account_id"]}))
+            else:
+                proposals.append(proposal(
+                    "mark_duplicate", f"Sold, duplicate: {a['name']} -> {new_owner['name']}",
+                    sold + "No revenue with open AR, so this old copy is marked as a duplicate of the new owner's account.",
+                    0.75, evidence, account=a,
+                    old_values={"duplicate_of_account": a["duplicate_of_account"], "status": a["status"]},
+                    new_values={"duplicate_of_account": new_owner["account_id"], "status": config.DUPLICATE_STATUS},
+                    note=f"[{today}] Facility now under '{new_owner['parent_name']}'. Duplicate of {new_owner['account_id']}."))
+            continue
+        if a["status"] != config.OFF_WEBSITE_STATUS:
             proposals.append(proposal(
                 "off_website", f"Not on website: {a['name']}",
-                f"This account is under the Bellhaven parent, but no website location matches it. It may be "
-                f"sold or closed. We do not know the new owner, so we only flag it for review.{billing}",
+                "This account is under the Bellhaven parent, but no website location matches it and no other "
+                "account has its address. It may be sold or closed. We do not know the new owner, so we only "
+                "flag it for review. The parent is not changed.",
                 0.7, {"crm": account_summary(a), "site": None}, account=a,
                 old_values={"status": a["status"]}, new_values={"status": config.OFF_WEBSITE_STATUS},
                 note=f"[{today}] Not listed on the Bellhaven website. Verify current owner before outreach."))

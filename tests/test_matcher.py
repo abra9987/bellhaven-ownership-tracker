@@ -106,7 +106,7 @@ def test_equal_duplicates_use_tie_break_and_low_confidence():
 
 
 def test_account_under_bellhaven_but_not_on_website_is_flagged_only():
-    gone = account("A9", "Bellhaven of Elsewhere", "9 Far Rd", "Elsewhere", zip_code="49000", lifetime_revenue=130000, outstanding_ar=5200)
+    gone = account("A9", "Bellhaven of Elsewhere", "9 Far Rd", "Elsewhere", zip_code="49000")
     proposals, _ = run([LOC], [account("A1", "Bellhaven of Testville", "100 Main St", "Testville", zip_code="43000"), gone])
     assert actions(proposals) == ["off_website"]
     assert proposals[0]["new_values"] == {"status": config.OFF_WEBSITE_STATUS}   # parent is not touched
@@ -134,3 +134,21 @@ def test_resolved_accounts_are_ignored_on_the_next_run():
     loser = account("A6", "Bellhaven of Testville", "100 Main Street", "Testville", zip_code="43000", duplicate_of_account="A5", status="Inactive")
     proposals, _ = run([LOC], [old, new, loser])
     assert proposals == []
+
+
+def test_sold_away_with_billing_lock_links_to_the_new_owner_account():
+    sold = account("A9", "Bellhaven of Elsewhere", "9 Far Rd", "Elsewhere", zip_code="49000", lifetime_revenue=130000, outstanding_ar=5200)
+    new_owner = account("B1", "Cedar Trail of Elsewhere", "9 Far Road", "Elsewhere", zip_code="49000", parent_id=OTHER_PARENT)
+    proposals, _ = run([], [sold, new_owner])
+    assert actions(proposals) == ["chow_link"]
+    assert proposals[0]["account_id"] == "A9"
+    assert proposals[0]["new_values"] == {"chow_current_account": "B1"}    # one field, nothing created
+    assert proposals[0]["note"] == ""                                       # the old account stays as it is
+
+
+def test_sold_away_without_billing_lock_is_duplicate_of_new_owner_account():
+    sold = account("A9", "Bellhaven of Elsewhere", "9 Far Rd", "Elsewhere", zip_code="49000")
+    new_owner = account("B1", "Cedar Trail of Elsewhere", "9 Far Road", "Elsewhere", zip_code="49000", parent_id=OTHER_PARENT)
+    proposals, _ = run([], [sold, new_owner])
+    assert actions(proposals) == ["mark_duplicate"]
+    assert proposals[0]["new_values"] == {"duplicate_of_account": "B1", "status": "Inactive"}
