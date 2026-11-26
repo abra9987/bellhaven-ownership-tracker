@@ -1,0 +1,14 @@
+[project]
+name = "clipboard-assessment"
+version = "0.1.0"
+description = "Clipboard Health take-home: keep facility parent companies correct in the CRM"
+requires-python = ">=3.12"
+dependencies = [
+    "pytest>=9.2.0",
+    "python-dotenv>=1.2.4",
+    "requests>=2.34.2",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
