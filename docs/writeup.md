@@ -53,8 +53,6 @@ I did not trust the first result. Checks:
    sent in one batch through the same app endpoint, with the same stale check and read-back on every write.
 5. After the review, a field-by-field diff of the CRM against the first snapshot.
 
-For the demo video I recorded the voice separately and it was edited onto the screen recording.
-
 ## What I would build next
 
 1. A second source for ownership, such as CMS ownership data or state licensing records, so we do not depend on one website.
