@@ -16,13 +16,13 @@
   .message { background: #fff; border: 1px solid var(--line); padding: 10px 14px; margin-bottom: 16px; font-weight: 600; }
   h2 { font-size: 15px; margin: 26px 0 8px; }
   h2 small { color: var(--muted); font-weight: 400; }
-  .proposal { background: #fff; border: 1px solid var(--line); padding: 14px 16px; margin-bottom: 10px; }
+  .proposal { background: #fff; border: 1px solid var(--line); padding: 10px 16px; margin-bottom: 10px; scroll-margin-top: 8px; }
   .top { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; }
   .top h3 { font-size: 15px; margin: 0; }
   .meta { color: var(--muted); white-space: nowrap; }
-  .reason { margin: 6px 0 10px; max-width: 900px; }
-  table { border-collapse: collapse; width: 100%; margin: 6px 0; }
-  th, td { text-align: left; padding: 4px 8px; border: 1px solid var(--line); vertical-align: top; }
+  .reason { margin: 4px 0 6px; max-width: 1000px; }
+  table { border-collapse: collapse; width: 100%; margin: 4px 0; }
+  th, td { text-align: left; padding: 2px 8px; border: 1px solid var(--line); vertical-align: top; }
   th { background: var(--bg); font-weight: 600; width: 150px; }
   td.old { background: var(--old); } td.new { background: var(--new); }
   .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -54,7 +54,7 @@
   {% for label, proposals in groups %}
     <h2>{{ label }} <small>({{ proposals|length }})</small></h2>
     {% for p in proposals %}
-    <div class="proposal">
+    <div class="proposal" id="p-{{ p.key }}">
       <div class="top">
         <h3>{{ p.title }}</h3>
         <span class="meta">confidence {{ p.confidence }} ({{ p.confidence_label }})</span>
@@ -82,7 +82,7 @@
             <tr><th>Care</th><td>{{ p.evidence.site.care_offerings|join(", ") }}</td></tr>
             <tr><th>Administrator</th><td>{{ p.evidence.site.administrator }}</td></tr>
             <tr><th>Phone</th><td>{{ p.evidence.site.phone }}</td></tr>
-            <tr><th>Page</th><td><a href="{{ p.evidence.site.url }}" target="_blank">{{ p.evidence.site.url }}</a></td></tr>
+            <tr><th>Page</th><td><a href="{{ p.evidence.site.url }}" target="_blank">/communities/{{ p.evidence.site.url.split("/")[-1] }}</a></td></tr>
           </table>
           {% else %}<p>No website location matches this account.</p>{% endif %}
         </div>

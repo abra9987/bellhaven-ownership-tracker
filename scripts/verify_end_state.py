@@ -3,7 +3,9 @@
     uv run python scripts/verify_end_state.py
 """
 import json
+import sys
 
+sys.path.insert(0, ".")  # so the script can be run from the project folder
 from ownership.crm import CRM
 
 before = {a["account_id"]: a for a in json.load(open("data/raw/api/initial/accounts.json"))}
