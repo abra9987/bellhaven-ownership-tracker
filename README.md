@@ -41,7 +41,9 @@ uv run python scripts/verify_end_state.py     # diff the live CRM against the fi
 ## Daily schedule
 
 The pipeline is safe to run every day because it only proposes.
-GitHub Actions version: [.github/workflows/daily.yml](.github/workflows/daily.yml).
+GitHub Actions version: [.github/workflows/daily.yml](.github/workflows/daily.yml). It needs the repository secrets
+`CRM_API_BASE` and `CRM_API_TOKEN`. They are not set in this repo, so the scheduled run is expected to fail here.
+It is included to show the configuration.
 Cron version:
 
 ```

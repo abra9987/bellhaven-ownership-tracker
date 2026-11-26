@@ -22,5 +22,8 @@
 5. **Losing duplicates with contacts.** Should contacts be moved to the surviving account?
 6. **Cosmetic renames.** Is the exact website spelling wanted in the CRM, or is that noise for the sales team?
 7. **Billing address.** Is there a separate field for the physical address in the real CRM?
-8. **Missing from the directory.** Findlay is only on the home page. In production, do you also watch news pages
+8. **Sandusky contact.** The old Bellhaven of Sandusky account still has an active contact with a Bellhaven
+   email address, while a Millstone account exists at the same address. We read this as a sale with a stale contact.
+   Is there a rule for contacts after a change of ownership?
+9. **Missing from the directory.** Findlay is only on the home page. In production, do you also watch news pages
    and press releases for acquisitions?

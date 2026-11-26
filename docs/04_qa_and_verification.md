@@ -58,7 +58,9 @@
 4. **Independent second review.** A second AI agent got only the task text, the raw data and the proposal list.
    It did not see the code reasoning. It rebuilt the expected result on its own and compared.
    It confirmed 30 of 31 proposals and found one real miss (Sandusky, see below).
-5. **Human review.** Every proposal was read in the review app before approval.
+5. **Human review.** The proposal list was reviewed by type, with the evidence and the notes of the second review.
+   Five decisions were clicked one by one in the review app (4 approvals, 1 rejection). The other 25 approvals were
+   sent in one batch through the same app endpoint, so every write still passed the stale check and the read-back.
 6. **Guards on every write.** Stale check before, existing-account check before a create, read-back after.
 7. **No probe writes.** The API has no delete, so nothing was created "to test". The first create was a real, approved one.
 

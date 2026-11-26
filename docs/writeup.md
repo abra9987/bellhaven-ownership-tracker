@@ -15,7 +15,7 @@ This handled the traps in the data: an "Amberly Manor" in Colorado, "Bellhaven o
 It also found Ashtabula, where the CRM address is a PO Box, through phone and administrator.
 
 Every difference becomes a separate proposal with evidence: website data and CRM data side by side, the signals,
-the score, and for new accounts the three closest candidates. Nothing is written without an approval in the review app.
+the score, and for new accounts the three closest candidates. Nothing is written without an approval through the review app.
 
 The billing SOP is one small function, called before every parent change. Results:
 - Tiffin and Marietta had the wrong parent, revenue and open AR. Each got a new account under Bellhaven, and the old
@@ -48,7 +48,9 @@ I did not trust the first result. Checks:
 3. A second AI agent that only got the task text and the raw data, not my reasoning. It confirmed 30 proposals and
    found one real miss: Sandusky was flagged as "owner unknown", but a Millstone account had the same address.
    I fixed the rule before anything was written.
-4. I read every proposal in the review app before approving it.
+4. I went through the proposal list by type, with the evidence and the second reviewer's notes, and decided:
+   approve 30, reject 1. Five decisions were clicked one by one in the review app. The other 25 approvals were
+   sent in one batch through the same app endpoint, with the same stale check and read-back on every write.
 5. After the review, a field-by-field diff of the CRM against the first snapshot.
 
 For the demo video I recorded the voice separately and it was edited onto the screen recording.
