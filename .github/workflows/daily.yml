@@ -1,0 +1,31 @@
+# Daily run of the pipeline. It only builds proposals. It never writes to the CRM:
+# writes happen when a reviewer approves a proposal in the review app.
+name: daily-ownership-check
+on:
+  schedule:
+    - cron: "0 13 * * *"   # every day at 13:00 UTC (8 am Eastern)
+  workflow_dispatch:        # manual run button
+
+jobs:
+  run-pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - run: uv run pytest -q
+      - name: Restore the review queue from the last run
+        uses: actions/cache@v4
+        with:
+          path: data/proposals.db
+          key: review-queue-${{ github.run_id }}
+          restore-keys: review-queue-
+      - name: Build proposals
+        env:
+          CRM_API_BASE: ${{ secrets.CRM_API_BASE }}
+          CRM_API_TOKEN: ${{ secrets.CRM_API_TOKEN }}
+        run: uv run python run_pipeline.py --list
+      - uses: actions/upload-artifact@v4
+        with:
+          name: review-queue
+          path: data/proposals.db

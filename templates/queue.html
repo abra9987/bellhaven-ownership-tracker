@@ -65,7 +65,7 @@
       <table>
         <tr><th>Field to write</th><th>Current CRM value</th><th>Proposed value</th></tr>
         {% for field, value in p.new_values.items() %}
-        <tr><th>{{ field }}</th><td class="old">{{ p.old_values.get(field, "(new account)") }}</td><td class="new">{{ value }}</td></tr>
+        <tr><th>{{ field }}</th><td class="old">{{ p.old_values.get(field, "(new account)") }}{% if field == "parent_id" and p.evidence.crm %} ({{ p.evidence.crm.parent_name or "no parent" }}){% endif %}</td><td class="new">{{ value }}{% if field == "parent_id" %} (Bellhaven Senior Living){% endif %}</td></tr>
         {% endfor %}
         {% if p.action == "chow" %}
         <tr><th>old account</th><td class="old" colspan="2">{{ p.account_id }} stays unchanged. Only chow_current_account is set to the new account id.</td></tr>
