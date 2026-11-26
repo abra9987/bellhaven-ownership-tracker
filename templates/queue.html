@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bellhaven ownership review</title>
+<style>
+  :root { --ink:#1c2430; --muted:#5d6878; --line:#d5dae1; --bg:#f6f7f9; --old:#fbe9e7; --new:#e3f2e6; --accent:#1f4e79; }
+  * { box-sizing: border-box; }
+  body { font: 14px/1.45 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: var(--ink); background: var(--bg); margin: 0; }
+  header { background: #fff; border-bottom: 1px solid var(--line); padding: 14px 28px; display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+  header h1 { font-size: 17px; margin: 0; }
+  nav a { margin-right: 14px; color: var(--accent); text-decoration: none; }
+  nav a.current { font-weight: 600; color: var(--ink); border-bottom: 2px solid var(--ink); }
+  header form { margin-left: auto; }
+  main { max-width: 1180px; margin: 0 auto; padding: 18px 28px 60px; }
+  .message { background: #fff; border: 1px solid var(--line); padding: 10px 14px; margin-bottom: 16px; font-weight: 600; }
+  h2 { font-size: 15px; margin: 26px 0 8px; }
+  h2 small { color: var(--muted); font-weight: 400; }
+  .proposal { background: #fff; border: 1px solid var(--line); padding: 14px 16px; margin-bottom: 10px; }
+  .top { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; }
+  .top h3 { font-size: 15px; margin: 0; }
+  .meta { color: var(--muted); white-space: nowrap; }
+  .reason { margin: 6px 0 10px; max-width: 900px; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0; }
+  th, td { text-align: left; padding: 4px 8px; border: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--bg); font-weight: 600; width: 150px; }
+  td.old { background: var(--old); } td.new { background: var(--new); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .cols h4 { margin: 8px 0 2px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .signals { color: var(--muted); margin: 6px 0; }
+  .signals b { color: var(--ink); }
+  .actions { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
+  button { font: inherit; padding: 6px 16px; border: 1px solid var(--ink); background: #fff; cursor: pointer; }
+  button.approve { background: var(--ink); color: #fff; }
+  input[type=text] { font: inherit; padding: 6px 8px; border: 1px solid var(--line); width: 320px; }
+  .warn { color: #9a3412; font-weight: 600; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Bellhaven ownership review</h1>
+  <nav>
+    {% for s in ["pending", "applied", "rejected", "failed", "obsolete"] %}
+      <a href="/?status={{ s }}" class="{{ 'current' if s == status }}">{{ s|capitalize }} ({{ counts.get(s, 0) }})</a>
+    {% endfor %}
+    <a href="{{ crm_url() }}" target="_blank">Open CRM browser</a>
+  </nav>
+  <form method="post" action="/run"><button>Run pipeline now</button></form>
+</header>
+<main>
+  {% if message %}<div class="message">{{ message }}</div>{% endif %}
+  {% if not groups %}<p>No {{ status }} proposals.</p>{% endif %}
+  {% for label, proposals in groups %}
+    <h2>{{ label }} <small>({{ proposals|length }})</small></h2>
+    {% for p in proposals %}
+    <div class="proposal">
+      <div class="top">
+        <h3>{{ p.title }}</h3>
+        <span class="meta">confidence {{ p.confidence }} ({{ p.confidence_label }})</span>
+      </div>
+      <p class="reason">{{ p.reason }}</p>
+      {% if p.evidence.tie_break %}<p class="warn">{{ p.evidence.tie_break }}</p>{% endif %}
+
+      <table>
+        <tr><th>Field to write</th><th>Current CRM value</th><th>Proposed value</th></tr>
+        {% for field, value in p.new_values.items() %}
+        <tr><th>{{ field }}</th><td class="old">{{ p.old_values.get(field, "(new account)") }}</td><td class="new">{{ value }}</td></tr>
+        {% endfor %}
+        {% if p.action == "chow" %}
+        <tr><th>old account</th><td class="old" colspan="2">{{ p.account_id }} stays unchanged. Only chow_current_account is set to the new account id.</td></tr>
+        {% endif %}
+      </table>
+
+      <div class="cols">
+        <div>
+          <h4>Website</h4>
+          {% if p.evidence.site %}
+          <table>
+            <tr><th>Name</th><td>{{ p.evidence.site.name }}</td></tr>
+            <tr><th>Address</th><td>{{ p.evidence.site.street }}, {{ p.evidence.site.city }}, {{ p.evidence.site.state }} {{ p.evidence.site.zip }}</td></tr>
+            <tr><th>Care</th><td>{{ p.evidence.site.care_offerings|join(", ") }}</td></tr>
+            <tr><th>Administrator</th><td>{{ p.evidence.site.administrator }}</td></tr>
+            <tr><th>Phone</th><td>{{ p.evidence.site.phone }}</td></tr>
+            <tr><th>Page</th><td><a href="{{ p.evidence.site.url }}" target="_blank">{{ p.evidence.site.url }}</a></td></tr>
+          </table>
+          {% else %}<p>No website location matches this account.</p>{% endif %}
+        </div>
+        <div>
+          {% for heading, acct in [("CRM account", p.evidence.crm), ("Surviving account", p.evidence.survivor)] if acct %}
+          <h4>{{ heading }}</h4>
+          <table>
+            <tr><th>Name</th><td><a href="{{ crm_url(acct.account_id) }}" target="_blank">{{ acct.name }}</a> ({{ acct.account_id }})</td></tr>
+            <tr><th>Parent</th><td>{{ acct.parent_name or "(none)" }}</td></tr>
+            <tr><th>Address</th><td>{{ acct.billing_street }}, {{ acct.billing_city }}, {{ acct.billing_state }} {{ acct.billing_zip }}</td></tr>
+            <tr><th>Care / status</th><td>{{ acct.care_type }} / {{ acct.status }}</td></tr>
+            <tr><th>Phone</th><td>{{ acct.phone }}</td></tr>
+            <tr><th>Revenue / open AR</th><td>${{ "{:,}".format(acct.lifetime_revenue) }} / ${{ "{:,}".format(acct.outstanding_ar) }}</td></tr>
+          </table>
+          {% endfor %}
+          {% if p.evidence.closest_accounts %}
+          <h4>Closest CRM accounts (all below the match threshold)</h4>
+          <table>
+            {% for a in p.evidence.closest_accounts %}
+            <tr><th>score {{ a.score }}</th><td>{{ a.name }}, {{ a.billing_street }}, {{ a.billing_city }}, {{ a.billing_state }} {{ a.billing_zip }} ({{ a.parent_name or "no parent" }})</td></tr>
+            {% endfor %}
+          </table>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if p.evidence.signals %}
+      <p class="signals">Match score <b>{{ p.evidence.match_score }}</b>:
+        {% for name, value in p.evidence.signals.items() %}{{ name }} = <b>{{ value }}</b>{{ ", " if not loop.last }}{% endfor %}
+      </p>
+      {% endif %}
+      <p class="signals">Note that will be added in the CRM: {{ p.note if p.action != "chow" else "(on the new account) " + p.note }}</p>
+
+      {% if p.status in ["pending", "failed"] %}
+      <div class="actions">
+        <form method="post" action="/proposals/{{ p.key }}/approve"><button class="approve">Approve and write to CRM</button></form>
+        <form method="post" action="/proposals/{{ p.key }}/reject" class="actions" style="margin:0">
+          <button>Reject</button><input type="text" name="comment" placeholder="Why rejected (optional)">
+        </form>
+      </div>
+      {% else %}
+      <p class="signals">Decision: <b>{{ p.status }}</b> at {{ p.decided_at }}. {{ p.result }}</p>
+      {% endif %}
+      {% if p.status == "failed" %}<p class="warn">{{ p.result.error }}</p>{% endif %}
+    </div>
+    {% endfor %}
+  {% endfor %}
+</main>
+</body>
+</html>
