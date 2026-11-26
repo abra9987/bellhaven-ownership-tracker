@@ -36,7 +36,7 @@
 1. **Website against CRM.** 35 website locations. 35 active accounts under the Bellhaven parent that are not
    marked as duplicate or CHOW. The two name lists are equal, one to one.
 2. **New accounts.** Exactly 6 accounts have `created_by_candidate = true`: 4 new locations and 2 CHOW accounts.
-3. **SOP.** 5 accounts with revenue and open AR were involved:
+3. **SOP.** 6 accounts with revenue and open AR were involved:
    - Tiffin and Marietta (wrong parent): old account unchanged except `chow_current_account`. Checked field by field
      in `data/end_state_diff.txt`.
    - Sandusky (sold away): unchanged except `chow_current_account`, which points to the existing Millstone account.
@@ -59,7 +59,7 @@
    It did not see the code reasoning. It rebuilt the expected result on its own and compared.
    It confirmed 30 of 31 proposals and found one real miss (Sandusky, see below).
 5. **Human review.** The proposal list was reviewed by type, with the evidence and the notes of the second review.
-   Five decisions were clicked one by one in the review app (4 approvals, 1 rejection). The other 25 approvals were
+   Six decisions were clicked one by one in the review app (5 approvals, 1 rejection). The other 25 approvals were
    sent in one batch through the same app endpoint, so every write still passed the stale check and the read-back.
 6. **Guards on every write.** Stale check before, existing-account check before a create, read-back after.
 7. **No probe writes.** The API has no delete, so nothing was created "to test". The first create was a real, approved one.

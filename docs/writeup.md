@@ -49,7 +49,7 @@ I did not trust the first result. Checks:
    found one real miss: Sandusky was flagged as "owner unknown", but a Millstone account had the same address.
    I fixed the rule before anything was written.
 4. I went through the proposal list by type, with the evidence and the second reviewer's notes, and decided:
-   approve 30, reject 1. Five decisions were clicked one by one in the review app. The other 25 approvals were
+   approve 30, reject 1. Six decisions were clicked one by one in the review app (5 approvals, 1 rejection). The other 25 approvals were
    sent in one batch through the same app endpoint, with the same stale check and read-back on every write.
 5. After the review, a field-by-field diff of the CRM against the first snapshot.
 
