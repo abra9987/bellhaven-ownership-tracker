@@ -70,6 +70,14 @@ After a rejection the finding does come back, but its key is already marked reje
 | `tests/` | 25 tests: one per edge case, the SOP, writes, re-runs, real snapshot. |
 | `data/raw/` | Raw website pages and the CRM snapshot taken before any write. |
 | `data/change_log.csv` | Every field written to the CRM: old value, new value, source, reason, confidence. |
+| `data/review_decisions.csv` | Export of the review queue: every proposal and its decision. |
+| `data/end_state_diff.txt` | Field-by-field diff of the CRM, before against after. |
+
+## Result
+
+35 website locations, 121 CRM accounts. 32 proposals: 30 approved and written, 1 rejected, 1 made obsolete.
+6 accounts created, 24 changed. After the review the CRM has 35 active accounts under Bellhaven for 35 website
+locations, with equal names. A second run proposes nothing new. Numbers and checks: [docs/04_qa_and_verification.md](docs/04_qa_and_verification.md).
 
 ## Key decisions (short)
 
